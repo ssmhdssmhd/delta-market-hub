@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { isWatched, itemMap, toggleWatch } from '../store'
 import { dateTimeLabel, formatPrice, pctOrDash, signedPct, volumeLabel } from '../lib/format'
-import { highLow } from '../lib/series'
 import PriceChart from '../components/PriceChart.vue'
 import Sparkline from '../components/Sparkline.vue'
 import TrendBadge from '../components/TrendBadge.vue'
@@ -14,7 +13,12 @@ const id = computed(() => String(route.params.id))
 const item = computed(() => itemMap.value.get(id.value))
 const range = ref(7)
 
-const points = computed(() => (item.value ? item.value.series.slice(-range.value) : []))
+const points = computed(() => {
+  if (!item.value) return []
+  const cutoff = Date.now() - range.value * 86_400_000
+  const filtered = item.value.series.filter((point) => point.t >= cutoff)
+  return filtered.length >= 2 ? filtered : item.value.series
+})
 
 const rangeChange = computed(() => {
   const list = points.value
@@ -28,7 +32,8 @@ const color = computed(() => (rangeChange.value >= 0 ? '#4fd18b' : '#f2555a'))
 const stats = computed(() => {
   if (!item.value) return null
   const prices = item.value.series.map((p) => p.p)
-  const { high, low } = highLow(item.value.series, range.value)
+  const high = Math.max(...points.value.map((p) => p.p))
+  const low = Math.min(...points.value.map((p) => p.p))
   const ma5 = prices.slice(-5).reduce((s, v) => s + v, 0) / 5
   const ma20 = prices.slice(-20).reduce((s, v) => s + v, 0) / 20
   return { high, low, ma5, ma20 }
@@ -86,6 +91,7 @@ const knobLeft = computed(() => `${((item.value?.prediction.score ?? 0) + 100) /
         <div class="card-head">
           <span class="title">价格走势</span>
           <span class="sub">{{ range }} 日 · {{ points.length }} 个采样点</span>
+          <span v-if="item.forecast?.length" class="badge flat">虚线为平台预测</span>
           <div class="spacer"></div>
           <div class="chips">
             <button
@@ -121,7 +127,7 @@ const knobLeft = computed(() => `${((item.value?.prediction.score ?? 0) + 100) /
             <TrendBadge :direction="item.prediction.direction" :score="item.prediction.score" />
           </div>
 
-          <PriceChart :points="points" :color="color" />
+          <PriceChart :points="points" :forecast="item.forecast ?? []" :color="color" />
         </div>
       </div>
 
@@ -174,6 +180,10 @@ const knobLeft = computed(() => `${((item.value?.prediction.score ?? 0) + 100) /
             <div class="forecast-row">
               <span>操作建议</span>
               <b :class="`advice-${item.prediction.action}`">{{ item.prediction.actionText }}</b>
+            </div>
+            <div v-if="item.forecast?.length" class="forecast-row">
+              <span>平台预测（近期）</span>
+              <b class="mono">{{ formatPrice(item.forecast[item.forecast.length - 1].p) }}</b>
             </div>
           </div>
 

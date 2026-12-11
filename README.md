@@ -5,7 +5,7 @@
 <h1 align="center">三角洲行情雷达 · DELTA MARKET HUB</h1>
 
 <p align="center">
-  版本 <b>v0.0.3</b> · 2026-12-12<br/>
+  版本 <b>v0.0.4</b> · 2026-12-12<br/>
   行情趋势 + 地图密码门的玩家自制辅助站（非官方）
 </p>
 
@@ -67,13 +67,17 @@ SJZ_TOKEN=你的密钥 node scripts/fetch-market.mjs --dry-run
 
 # 3. 调整同步范围（默认每页 20 件、最多 6 页）
 SJZ_TOKEN=你的密钥 SJZ_MAX_PAGES=10 SJZ_SORT=1-2 node scripts/fetch-market.mjs
+
+# 4. 为前 10 件高价值物品拉取 72 小时价格曲线 + 平台预测
+SJZ_TOKEN=你的密钥 SJZ_CURVE_LIMIT=10 node scripts/fetch-market.mjs
 ```
 
 接口与参数：
 
-- 端点：`GET {SJZ_API_BASE}/v1/sjz_api/item_list_pro`，默认 `https://orzice.com/workApi`
-- 必需参数：`p`（页码）、`limit`（10~20）、`key1`/`key2`（分类，脚本用「全部」）、`sort`、`token`
-- 每次请求会消耗接口资源点数，默认每 30 分钟同步一次
+- 列表：`GET {SJZ_API_BASE}/v1/sjz_api/item_list_pro`，默认 `https://orzice.com/workApi`
+- 曲线：`GET {SJZ_API_BASE}/v1/sjz_api/hour?id=<oid>&isYC=1`，返回 72 个真实小时点与平台预测值
+- 每次请求会消耗接口资源点数：列表按页计费，曲线按件计费（`SJZ_CURVE_LIMIT` 控制件数）
+- 默认每 30 分钟同步一次；曲线仅对前 N 件物品拉取，避免额度消耗过快
 
 同步脚本会：
 
@@ -201,6 +205,13 @@ VITE_API_BASE=http://localhost:8787 npm run build
 首次部署需在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。
 
 ## 版本记录
+
+### v0.0.4 · 2026-12-12
+
+- 接入小时价格曲线接口（`/v1/sjz_api/hour`，72 个真实小时点 + 平台未来预测）
+- 详情页支持预测虚线、平台预测数值，区间筛选改为按真实时间计算
+- 同步脚本新增 `SJZ_CURVE_LIMIT`，控制拉取曲线的物品数量以节省额度
+- 修正小时级数据下的区间高低点与采样点统计
 
 ### v0.0.3 · 2026-12-12
 

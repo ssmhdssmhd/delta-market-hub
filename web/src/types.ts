@@ -19,6 +19,7 @@ export interface MarketItem {
   day7Change?: number | null
   day30Change?: number | null
   history?: Point[]
+  forecast?: Point[]
 }
 
 export interface MarketSnapshot {

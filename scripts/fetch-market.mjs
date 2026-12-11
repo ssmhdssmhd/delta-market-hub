@@ -12,6 +12,7 @@
  *   SJZ_LIMIT      每页数量（接口限制 10~20），默认 20
  *   SJZ_MAX_PAGES  最多翻页数，默认 6（约 120 件物品）
  *   SJZ_SORT       排序，默认 2-2（金额从高到低）；1-1 今日涨幅升序，1-2 降序
+ *   SJZ_CURVE_LIMIT 为前 N 件高价值物品拉取小时曲线（每次 1 点资源），默认 8，0 表示关闭
  *
  * 说明：每次请求会消耗接口资源点数，请控制同步频率（建议 30 分钟一次）。
  */
@@ -27,6 +28,7 @@ const TOKEN = (process.env.SJZ_TOKEN || '').trim()
 const LIMIT = Math.min(20, Math.max(10, Number(process.env.SJZ_LIMIT || 20)))
 const MAX_PAGES = Math.max(1, Number(process.env.SJZ_MAX_PAGES || 6))
 const SORT = process.env.SJZ_SORT || '2-2'
+const CURVE_LIMIT = Math.max(0, Number(process.env.SJZ_CURVE_LIMIT || 8))
 const DRY_RUN = process.argv.includes('--dry-run')
 
 const TIER_BY_GRADE = { 0: '白', 1: '白', 2: '蓝', 3: '紫', 4: '金', 5: '红', 6: '红' }
@@ -76,8 +78,59 @@ async function requestPage(page) {
   return Array.isArray(body.data) ? body.data : []
 }
 
-async function readExisting() {
-  try {
+/** 小时曲线接口：id 使用第三代数据 ID（oid） */
+async function requestCurve(oid) {
+  const url = new URL(`${API_BASE}/v1/sjz_api/hour`)
+  url.searchParams.set('id', String(oid))
+  url.searchParams.set('isYC', '1')
+  url.searchParams.set('token', TOKEN)
+
+  const res = await fetch(url, {
+    headers: { Accept: 'application/json', 'User-Agent': 'delta-market-hub/0.0.4' }
+  })
+  if (!res.ok) throw new Error(`曲线接口 ${res.status} ${res.statusText}`)
+  const body = await res.json()
+  if (body.code !== 0) throw new Error(`曲线接口错误：${body.msg || body.message || body.code}`)
+  return body.data ?? null
+}
+
+/** 解析“12-23 16时”，按北京时间转为毫秒时间戳（CI 为 UTC，需显式 -8 小时） */
+function parseHourLabel(label) {
+  const matched = /^(\d{1,2})-(\d{1,2})\s+(\d{1,2})时$/.exec(String(label).trim())
+  if (!matched) return null
+  const month = Number(matched[1]) - 1
+  const day = Number(matched[2])
+  const hour = Number(matched[3])
+  const now = Date.now()
+  let timestamp = Date.UTC(new Date().getUTCFullYear(), month, day, hour - 8)
+  if (timestamp - now > 31 * 86_400_000) {
+    timestamp = Date.UTC(new Date().getUTCFullYear() - 1, month, day, hour - 8)
+  }
+  return timestamp
+}
+
+function curveToPoints(curve) {
+  const labels = Array.isArray(curve?.a) ? curve.a : []
+  const prices = Array.isArray(curve?.b) ? curve.b : []
+  const points = []
+  labels.forEach((label, index) => {
+    const t = parseHourLabel(label)
+    const p = Number(prices[index])
+    if (t && p > 0) points.push({ t, p })
+  })
+  return points.sort((a, b) => a.t - b.t)
+}
+
+function curveToForecast(curve, history) {
+  const predicted = Array.isArray(curve?.yc) ? curve.yc : []
+  if (!predicted.length || !history.length) return []
+  const last = history[history.length - 1]
+  return predicted
+    .map((value, index) => ({ t: last.t + (index + 1) * 3_600_000, p: Number(value) }))
+    .filter((point) => point.p > 0)
+}
+
+async function readExisting() {  try {
     const raw = await readFile(ITEMS_FILE, 'utf8')
     const parsed = JSON.parse(raw)
     return parsed.items ?? []
@@ -155,6 +208,29 @@ async function main() {
     .filter(Boolean)
 
   const total = items.length
+
+  if (CURVE_LIMIT > 0) {
+    const targets = items.slice(0, CURVE_LIMIT)
+    let enriched = 0
+    for (const item of targets) {
+      if (!item.oid) continue
+      try {
+        const curve = await requestCurve(item.oid)
+        const points = curveToPoints(curve)
+        if (points.length >= 12) {
+          item.history = points
+          const forecast = curveToForecast(curve, points)
+          if (forecast.length) item.forecast = forecast
+          enriched += 1
+        }
+      } catch (error) {
+        console.warn(`[market] 曲线获取失败（${item.name}）：${error.message}`)
+      }
+      await new Promise((resolve) => setTimeout(resolve, 300))
+    }
+    console.log(`[market] 小时曲线：成功补充 ${enriched} 件`)
+  }
+
   const snapshot = {
     source: '三角洲行动交易行（社区接口同步，与官方小程序同源）',
     currency: '哈夫币',

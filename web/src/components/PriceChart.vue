@@ -8,10 +8,11 @@ let seq = 0
 const props = withDefaults(
   defineProps<{
     points: Point[]
+    forecast?: Point[]
     color?: string
     unit?: string
   }>(),
-  { color: '#f2a13b', unit: '哈夫币' }
+  { forecast: () => [], color: '#f2a13b', unit: '哈夫币' }
 )
 
 const W = 760
@@ -19,8 +20,10 @@ const H = 260
 const PAD = { l: 64, r: 18, t: 20, b: 32 }
 const uid = `chart-${++seq}`
 
+const allPoints = computed<Point[]>(() => [...props.points, ...props.forecast])
+
 const bounds = computed(() => {
-  const values = props.points.map((p) => p.p)
+  const values = allPoints.value.map((p) => p.p)
   const min = Math.min(...values)
   const max = Math.max(...values)
   const span = max - min || max * 0.02 || 1
@@ -28,7 +31,7 @@ const bounds = computed(() => {
 })
 
 function xAt(index: number): number {
-  const count = Math.max(1, props.points.length - 1)
+  const count = Math.max(1, allPoints.value.length - 1)
   return PAD.l + (index / count) * (W - PAD.l - PAD.r)
 }
 
@@ -40,6 +43,18 @@ function yAt(value: number): number {
 const linePath = computed(() =>
   props.points.map((point, index) => `${index === 0 ? 'M' : 'L'}${xAt(index).toFixed(2)},${yAt(point.p).toFixed(2)}`).join(' ')
 )
+
+/** 未来预测曲线：从最后一个真实点接出，虚线渲染 */
+const forecastPath = computed(() => {
+  if (!props.forecast.length || !props.points.length) return ''
+  const startIndex = props.points.length - 1
+  const start = props.points[props.points.length - 1]
+  const segments = [`M${xAt(startIndex).toFixed(2)},${yAt(start.p).toFixed(2)}`]
+  props.forecast.forEach((point, offset) => {
+    segments.push(`L${xAt(startIndex + 1 + offset).toFixed(2)},${yAt(point.p).toFixed(2)}`)
+  })
+  return segments.join(' ')
+})
 
 const areaPath = computed(() => {
   if (!props.points.length) return ''
@@ -56,15 +71,26 @@ const yTicks = computed(() => {
 })
 
 const xTicks = computed(() => {
-  const total = props.points.length
+  const total = allPoints.value.length
   if (!total) return []
   const count = Math.min(5, total)
   const step = (total - 1) / Math.max(1, count - 1)
   return Array.from({ length: count }, (_, i) => {
     const index = Math.round(i * step)
-    return { index, x: xAt(index), label: timeLabel(props.points[index].t) }
+    return { index, x: xAt(index), label: axisLabel(allPoints.value[index].t) }
   })
 })
+
+const isHourly = computed(() => {
+  const list = allPoints.value
+  return list.length > 1 && list[list.length - 1].t - list[0].t < 3 * 86_400_000
+})
+
+function axisLabel(t: number): string {
+  if (!isHourly.value) return timeLabel(t)
+  const date = new Date(t)
+  return `${String(date.getHours()).padStart(2, '0')}:00`
+}
 
 const lastPoint = computed(() => props.points[props.points.length - 1])
 
@@ -75,7 +101,7 @@ function onMove(event: MouseEvent) {
   const rect = target.getBoundingClientRect()
   const relative = ((event.clientX - rect.left) / rect.width) * W
   const ratio = (relative - PAD.l) / (W - PAD.l - PAD.r)
-  const index = Math.round(ratio * (props.points.length - 1))
+  const index = Math.round(ratio * (allPoints.value.length - 1))
   hoverIndex.value = Math.max(0, Math.min(props.points.length - 1, index))
 }
 
@@ -142,6 +168,26 @@ const hoverPoint = computed(() => {
 
       <path :d="areaPath" :fill="`url(#${uid}-fill)`" />
       <path :d="linePath" fill="none" :stroke="color" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+      <path
+        v-if="forecastPath"
+        :d="forecastPath"
+        fill="none"
+        :stroke="color"
+        stroke-width="1.8"
+        stroke-dasharray="5 4"
+        stroke-linecap="round"
+        opacity="0.7"
+      />
+      <circle
+        v-for="(point, index) in forecast"
+        :key="`fc-${index}`"
+        :cx="xAt(points.length + index)"
+        :cy="yAt(point.p)"
+        r="2.4"
+        :fill="color"
+        opacity="0.6"
+      />
 
       <g v-if="lastPoint">
         <circle :cx="xAt(points.length - 1)" :cy="yAt(lastPoint.p)" r="3.5" :fill="color" />

@@ -4,7 +4,7 @@ import Icon from './Icon.vue'
 import { state } from '../store'
 
 const route = useRoute()
-const version = 'v0.0.3'
+const version = 'v0.0.4'
 const logo = `${import.meta.env.BASE_URL}logo.svg`
 
 const nav = [

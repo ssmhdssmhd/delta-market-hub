@@ -8,6 +8,16 @@ const updated = computed(() => (state.snapshot ? dateTimeLabel(state.snapshot.up
 
 const changelog = [
   {
+    version: 'v0.0.4',
+    date: '2026-12-12',
+    items: [
+      '接入小时价格曲线接口（72 个真实小时点 + 平台未来预测）',
+      '详情页支持预测虚线与「平台预测」数值，区间改为按真实时间筛选',
+      '同步脚本新增 SJZ_CURVE_LIMIT，可为前 N 件高价值物品拉取曲线',
+      '修正小时级数据的区间高低点与采样点统计'
+    ]
+  },
+  {
     version: 'v0.0.3',
     date: '2026-12-12',
     items: [
@@ -69,7 +79,7 @@ const changelog = [
     </div>
     <div class="stat">
       <span class="label">当前版本</span>
-      <span class="value">v0.0.3</span>
+      <span class="value">v0.0.4</span>
       <span class="hint">预览版</span>
     </div>
   </section>
