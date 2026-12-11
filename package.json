@@ -1,0 +1,19 @@
+{
+  "name": "delta-market-hub",
+  "private": true,
+  "version": "0.0.1",
+  "description": "三角洲行动 · 行情趋势与地图密码工具站",
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/sync-data.mjs",
+    "dev": "npm run data && npm --prefix web run dev",
+    "build": "npm run data && npm --prefix web run build",
+    "preview": "npm --prefix web run preview",
+    "typecheck": "npm --prefix web run typecheck",
+    "server": "node server/index.mjs",
+    "setup": "npm install --no-audit --no-fund --prefix web"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

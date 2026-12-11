@@ -1,0 +1,308 @@
+{
+  "source": "示例种子数据（离线快照，非官方接口）",
+  "currency": "哈夫币",
+  "market": "交易行",
+  "updatedAt": "2026-12-12T08:00:00+08:00",
+  "items": [
+    {
+      "id": "ammo_556_m855a1",
+      "name": "5.56mm M855A1 弹药",
+      "category": "弹药",
+      "tier": "紫",
+      "price": 2680,
+      "volume24h": 128400,
+      "trend": 0.55,
+      "tags": ["消耗品", "主流口径"]
+    },
+    {
+      "id": "ammo_762_bp",
+      "name": "7.62x39mm BP 弹药",
+      "category": "弹药",
+      "tier": "紫",
+      "price": 1980,
+      "volume24h": 96200,
+      "trend": 0.32,
+      "tags": ["消耗品", "穿透"]
+    },
+    {
+      "id": "ammo_939_sp6",
+      "name": "9x39mm SP-6 弹药",
+      "category": "弹药",
+      "tier": "金",
+      "price": 4360,
+      "volume24h": 41800,
+      "trend": 0.78,
+      "tags": ["消耗品", "高穿深"]
+    },
+    {
+      "id": "ammo_338_ap",
+      "name": ".338 LM AP 弹药",
+      "category": "弹药",
+      "tier": "金",
+      "price": 8920,
+      "volume24h": 17400,
+      "trend": 0.41,
+      "tags": ["消耗品", "狙击"]
+    },
+    {
+      "id": "ammo_12_slug",
+      "name": "12号霰弹（独头）",
+      "category": "弹药",
+      "tier": "蓝",
+      "price": 862,
+      "volume24h": 54200,
+      "trend": -0.28,
+      "tags": ["消耗品", "近战"]
+    },
+    {
+      "id": "ammo_545_bt",
+      "name": "5.45x39mm BT 弹药",
+      "category": "弹药",
+      "tier": "蓝",
+      "price": 726,
+      "volume24h": 61300,
+      "trend": -0.12,
+      "tags": ["消耗品"]
+    },
+    {
+      "id": "med_ifak",
+      "name": "IFAK 单兵急救包",
+      "category": "医疗",
+      "tier": "紫",
+      "price": 3420,
+      "volume24h": 88400,
+      "trend": 0.63,
+      "tags": ["刚需", "战地补给"]
+    },
+    {
+      "id": "med_tourniquet",
+      "name": "战术止血带",
+      "category": "医疗",
+      "tier": "蓝",
+      "price": 1260,
+      "volume24h": 121000,
+      "trend": 0.22,
+      "tags": ["刚需"]
+    },
+    {
+      "id": "med_surgery",
+      "name": "野战手术包",
+      "category": "医疗",
+      "tier": "金",
+      "price": 15680,
+      "volume24h": 9200,
+      "trend": 0.88,
+      "tags": ["稀缺", "高危区"]
+    },
+    {
+      "id": "med_adrenaline",
+      "name": "肾上腺素注射剂",
+      "category": "医疗",
+      "tier": "紫",
+      "price": 4820,
+      "volume24h": 31600,
+      "trend": 0.36,
+      "tags": ["消耗品"]
+    },
+    {
+      "id": "med_painkiller",
+      "name": "强效止痛药",
+      "category": "医疗",
+      "tier": "蓝",
+      "price": 968,
+      "volume24h": 76400,
+      "trend": -0.18,
+      "tags": ["消耗品"]
+    },
+    {
+      "id": "att_reddot",
+      "name": "红点瞄准镜",
+      "category": "配件",
+      "tier": "蓝",
+      "price": 2210,
+      "volume24h": 64200,
+      "trend": 0.14,
+      "tags": ["枪械配件"]
+    },
+    {
+      "id": "att_4x",
+      "name": "4 倍战术瞄准镜",
+      "category": "配件",
+      "tier": "紫",
+      "price": 7460,
+      "volume24h": 21300,
+      "trend": 0.47,
+      "tags": ["枪械配件", "中远距"]
+    },
+    {
+      "id": "att_suppressor",
+      "name": "手枪消音器",
+      "category": "配件",
+      "tier": "紫",
+      "price": 5340,
+      "volume24h": 18200,
+      "trend": -0.34,
+      "tags": ["枪械配件"]
+    },
+    {
+      "id": "att_grip",
+      "name": "战术前握把",
+      "category": "配件",
+      "tier": "蓝",
+      "price": 1460,
+      "volume24h": 47600,
+      "trend": 0.05,
+      "tags": ["枪械配件"]
+    },
+    {
+      "id": "att_mag",
+      "name": "快速扩容弹匣",
+      "category": "配件",
+      "tier": "蓝",
+      "price": 1810,
+      "volume24h": 39200,
+      "trend": -0.22,
+      "tags": ["枪械配件"]
+    },
+    {
+      "id": "att_thermal",
+      "name": "热成像瞄具",
+      "category": "配件",
+      "tier": "金",
+      "price": 42300,
+      "volume24h": 3600,
+      "trend": 0.92,
+      "tags": ["稀有", "夜战"]
+    },
+    {
+      "id": "mat_electronics",
+      "name": "电子元件",
+      "category": "材料",
+      "tier": "蓝",
+      "price": 1620,
+      "volume24h": 151000,
+      "trend": 0.28,
+      "tags": ["制作材料"]
+    },
+    {
+      "id": "mat_tape",
+      "name": "军工胶带",
+      "category": "材料",
+      "tier": "白",
+      "price": 322,
+      "volume24h": 220000,
+      "trend": -0.09,
+      "tags": ["制作材料"]
+    },
+    {
+      "id": "mat_carbon",
+      "name": "碳纤维板",
+      "category": "材料",
+      "tier": "紫",
+      "price": 6280,
+      "volume24h": 26400,
+      "trend": 0.58,
+      "tags": ["制作材料", "高价值"]
+    },
+    {
+      "id": "mat_alloy",
+      "name": "稀有合金",
+      "category": "材料",
+      "tier": "金",
+      "price": 12860,
+      "volume24h": 7400,
+      "trend": 0.7,
+      "tags": ["制作材料"]
+    },
+    {
+      "id": "mat_battery",
+      "name": "高能电池",
+      "category": "材料",
+      "tier": "紫",
+      "price": 4160,
+      "volume24h": 33200,
+      "trend": -0.41,
+      "tags": ["制作材料"]
+    },
+    {
+      "id": "key_zero_dam",
+      "name": "零号大坝 · 东侧门禁卡",
+      "category": "钥匙情报",
+      "tier": "金",
+      "price": 38600,
+      "volume24h": 2100,
+      "trend": 0.66,
+      "tags": ["钥匙", "高价值房间"]
+    },
+    {
+      "id": "key_tide",
+      "name": "潮汐监狱 · 牢区钥匙",
+      "category": "钥匙情报",
+      "tier": "金",
+      "price": 52400,
+      "volume24h": 1480,
+      "trend": 0.34,
+      "tags": ["钥匙", "高危区"]
+    },
+    {
+      "id": "intel_hdd",
+      "name": "情报硬盘",
+      "category": "钥匙情报",
+      "tier": "紫",
+      "price": 9680,
+      "volume24h": 12400,
+      "trend": -0.26,
+      "tags": ["任务物品"]
+    },
+    {
+      "id": "key_safe",
+      "name": "保险箱钥匙（通用）",
+      "category": "钥匙情报",
+      "tier": "紫",
+      "price": 7340,
+      "volume24h": 16200,
+      "trend": -0.15,
+      "tags": ["钥匙"]
+    },
+    {
+      "id": "col_watch",
+      "name": "黄金怀表",
+      "category": "收藏品",
+      "tier": "金",
+      "price": 26200,
+      "volume24h": 4800,
+      "trend": 0.19,
+      "tags": ["收藏"]
+    },
+    {
+      "id": "col_camera",
+      "name": "老式胶片相机",
+      "category": "收藏品",
+      "tier": "紫",
+      "price": 11480,
+      "volume24h": 8200,
+      "trend": -0.37,
+      "tags": ["收藏"]
+    },
+    {
+      "id": "col_compass",
+      "name": "军用指南针",
+      "category": "收藏品",
+      "tier": "紫",
+      "price": 6820,
+      "volume24h": 14200,
+      "trend": 0.11,
+      "tags": ["收藏"]
+    },
+    {
+      "id": "col_blueprint",
+      "name": "稀有武器图纸",
+      "category": "收藏品",
+      "tier": "红",
+      "price": 168000,
+      "volume24h": 620,
+      "trend": 0.81,
+      "tags": ["稀有", "收藏"]
+    }
+  ]
+}
