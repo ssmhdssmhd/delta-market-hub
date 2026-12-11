@@ -5,7 +5,7 @@
 <h1 align="center">三角洲行情雷达 · DELTA MARKET HUB</h1>
 
 <p align="center">
-  版本 <b>v0.0.1</b> · 2026-12-12<br/>
+  版本 <b>v0.0.2</b> · 2026-12-12<br/>
   行情趋势 + 地图密码门的玩家自制辅助站（非官方）
 </p>
 
@@ -168,6 +168,12 @@ VITE_API_BASE=http://localhost:8787 npm run build
 首次部署需在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。
 
 ## 版本记录
+
+### v0.0.2 · 2026-12-12
+
+- 修正物品详情页采样点数量显示，改为按当前所选区间统计
+- 部署验证通过：总览 / 行情列表 / 物品详情 / 地图详情 / 每日密码全链路
+- 线上地址：https://ssmhdssmhd.github.io/delta-market-hub/
 
 ### v0.0.1 · 2026-12-12
 

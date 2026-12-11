@@ -75,7 +75,7 @@ const knobLeft = computed(() => `${((item.value?.prediction.score ?? 0) + 100) /
       <div class="card">
         <div class="card-head">
           <span class="title">价格走势</span>
-          <span class="sub">{{ range }} 日 · {{ item.series.length }} 个采样点</span>
+          <span class="sub">{{ range }} 日 · {{ points.length }} 个采样点</span>
           <div class="spacer"></div>
           <div class="chips">
             <button

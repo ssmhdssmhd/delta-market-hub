@@ -8,6 +8,14 @@ const updated = computed(() => (state.snapshot ? dateTimeLabel(state.snapshot.up
 
 const changelog = [
   {
+    version: 'v0.0.2',
+    date: '2026-12-12',
+    items: [
+      '修正物品详情页采样点数量显示（改为按当前区间统计）',
+      '部署验证：总览 / 行情 / 物品详情 / 地图 / 每日密码全链路通过'
+    ]
+  },
+  {
     version: 'v0.0.1',
     date: '2026-12-12',
     items: [
@@ -51,7 +59,7 @@ const changelog = [
     </div>
     <div class="stat">
       <span class="label">当前版本</span>
-      <span class="value">v0.0.1</span>
+      <span class="value">v0.0.2</span>
       <span class="hint">预览版</span>
     </div>
   </section>

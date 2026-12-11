@@ -1,7 +1,7 @@
 {
   "name": "delta-market-hub",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "三角洲行动 · 行情趋势与地图密码工具站",
   "type": "module",
   "scripts": {
