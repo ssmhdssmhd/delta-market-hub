@@ -2,15 +2,19 @@
 import { computed } from 'vue'
 import { doors, itemViews, maps, marketStats, state } from '../store'
 import { resolveCode } from '../lib/codes'
-import { compact, formatPrice, signedPct } from '../lib/format'
+import { compact, formatPrice, pctOrDash } from '../lib/format'
 import StatCard from '../components/StatCard.vue'
 import Sparkline from '../components/Sparkline.vue'
 import TrendBadge from '../components/TrendBadge.vue'
 import MapCanvas from '../components/MapCanvas.vue'
 import Icon from '../components/Icon.vue'
 
-const gainers = computed(() => [...itemViews.value].sort((a, b) => b.change24h - a.change24h).slice(0, 5))
-const losers = computed(() => [...itemViews.value].sort((a, b) => a.change24h - b.change24h).slice(0, 5))
+const gainers = computed(() =>
+  [...itemViews.value].sort((a, b) => (b.change24h ?? -Infinity) - (a.change24h ?? -Infinity)).slice(0, 5)
+)
+const losers = computed(() =>
+  [...itemViews.value].sort((a, b) => (a.change24h ?? Infinity) - (b.change24h ?? Infinity)).slice(0, 5)
+)
 const highValue = computed(() => [...itemViews.value].sort((a, b) => b.price - a.price).slice(0, 6))
 
 const resetHour = computed(() => state.codeBook?.rotation.resetHour ?? 8)
@@ -64,14 +68,14 @@ const upRatio = computed(() => {
     />
     <StatCard
       label="24H 市场成交额"
-      :value="compact(marketStats.turnover)"
-      hint="按当前价 × 24H 成交量估算"
+      :value="marketStats.turnover ? compact(marketStats.turnover) : '—'"
+      :hint="marketStats.turnover ? '按当前价 × 24H 成交量估算' : '数据源未提供成交量'"
     />
     <StatCard
       label="最高涨幅"
-      :value="marketStats.gainer ? signedPct(marketStats.gainer.change24h) : '—'"
+      :value="marketStats.gainer ? pctOrDash(marketStats.gainer.change24h) : '—'"
       :hint="marketStats.gainer?.name ?? '暂无数据'"
-      :accent="marketStats.gainer && marketStats.gainer.change24h >= 0 ? 'var(--up)' : 'var(--down)'"
+      :accent="(marketStats.gainer?.change24h ?? 0) >= 0 ? 'var(--up)' : 'var(--down)'"
     />
   </section>
 
@@ -98,8 +102,8 @@ const upRatio = computed(() => {
           <Sparkline :values="item.spark" :width="62" :height="22" />
           <div style="text-align: right; min-width: 96px">
             <div class="price">{{ formatPrice(item.price) }}</div>
-            <div class="mono" :class="item.change24h >= 0 ? 'text-up' : 'text-down'" style="font-size: 11.5px">
-              {{ signedPct(item.change24h) }}
+            <div class="mono" :class="(item.change24h ?? 0) >= 0 ? 'text-up' : 'text-down'" style="font-size: 11.5px">
+              {{ pctOrDash(item.change24h) }}
             </div>
           </div>
         </router-link>
@@ -128,8 +132,8 @@ const upRatio = computed(() => {
           <Sparkline :values="item.spark" :width="62" :height="22" />
           <div style="text-align: right; min-width: 96px">
             <div class="price">{{ formatPrice(item.price) }}</div>
-            <div class="mono" :class="item.change24h >= 0 ? 'text-up' : 'text-down'" style="font-size: 11.5px">
-              {{ signedPct(item.change24h) }}
+            <div class="mono" :class="(item.change24h ?? 0) >= 0 ? 'text-up' : 'text-down'" style="font-size: 11.5px">
+              {{ pctOrDash(item.change24h) }}
             </div>
           </div>
         </router-link>
@@ -219,8 +223,8 @@ const upRatio = computed(() => {
             </td>
             <td class="text-muted">{{ item.category }}</td>
             <td class="price">{{ formatPrice(item.price) }}</td>
-            <td class="mono hide-sm" :class="item.change24h >= 0 ? 'text-up' : 'text-down'">
-              {{ signedPct(item.change24h) }}
+            <td class="mono hide-sm" :class="(item.change24h ?? 0) >= 0 ? 'text-up' : 'text-down'">
+              {{ pctOrDash(item.change24h) }}
             </td>
             <td class="hide-sm"><Sparkline :values="item.spark" :width="76" :height="24" /></td>
             <td><TrendBadge :direction="item.prediction.direction" :score="item.prediction.score" /></td>

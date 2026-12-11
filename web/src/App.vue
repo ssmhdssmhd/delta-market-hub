@@ -25,6 +25,7 @@ const title = computed(() => (route.meta.title as string) || '总览')
 const updatedLabel = computed(() =>
   state.snapshot ? dateTimeLabel(state.snapshot.updatedAt) : '未同步'
 )
+const liveData = computed(() => (state.snapshot?.source ?? '').includes('交易行'))
 
 async function refresh(): Promise<void> {
   refreshing.value = true
@@ -47,7 +48,7 @@ function search(): void {
         <div style="min-width: 0">
           <div class="topbar-title">{{ title }}</div>
           <div class="topbar-sub">
-            {{ state.mode === 'live' ? 'LIVE API' : 'OFFLINE SNAPSHOT' }} · {{ updatedLabel }}
+            {{ liveData ? 'LIVE MARKET' : 'DEMO SNAPSHOT' }} · {{ updatedLabel }}
           </div>
         </div>
 
@@ -62,8 +63,8 @@ function search(): void {
         </label>
 
         <span class="status-pill">
-          <i class="dot" :class="{ warn: state.mode !== 'live' }"></i>
-          <span class="status-text">{{ state.mode === 'live' ? '实时数据' : '示例数据' }}</span>
+          <i class="dot" :class="{ warn: !liveData }"></i>
+          <span class="status-text">{{ liveData ? '真实行情' : '示例数据' }}</span>
         </span>
 
         <span class="clock">{{ clockLabel(now) }}</span>

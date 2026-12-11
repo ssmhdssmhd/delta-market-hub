@@ -3,6 +3,10 @@ name: Build & Deploy
 on:
   push:
     branches: [main]
+  # 定时同步行情后自动重新部署（GITHUB_TOKEN 的提交不会触发 push 事件）
+  workflow_run:
+    workflows: ["Sync Market Data"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -17,6 +21,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # 只在同步成功时部署，避免失败任务覆盖线上数据
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -8,6 +8,16 @@ const updated = computed(() => (state.snapshot ? dateTimeLabel(state.snapshot.up
 
 const changelog = [
   {
+    version: 'v0.0.3',
+    date: '2026-12-12',
+    items: [
+      '接入三角洲交易行真实行情同步脚本（scripts/fetch-market.mjs）',
+      '新增每 30 分钟定时同步工作流，数据更新后自动重建部署',
+      '真实历史锚点（30 日 / 7 日 / 当前）替代模拟曲线，24H 涨幅按真实时间差计算',
+      '物品列表与详情页展示官方图标、真实数据标识，成交量缺失时显示占位符'
+    ]
+  },
+  {
     version: 'v0.0.2',
     date: '2026-12-12',
     items: [
@@ -43,9 +53,9 @@ const changelog = [
     <div class="stat">
       <span class="label">数据模式</span>
       <span class="value" style="font-size: 18px; color: var(--accent)">
-        {{ state.mode === 'live' ? '实时接口' : '离线快照' }}
+        {{ (state.snapshot?.source ?? '').includes('交易行') ? '真实行情' : '离线快照' }}
       </span>
-      <span class="hint">VITE_API_BASE 控制</span>
+      <span class="hint">SJZ_TOKEN 控制同步</span>
     </div>
     <div class="stat">
       <span class="label">快照时间</span>
@@ -59,7 +69,7 @@ const changelog = [
     </div>
     <div class="stat">
       <span class="label">当前版本</span>
-      <span class="value">v0.0.2</span>
+      <span class="value">v0.0.3</span>
       <span class="hint">预览版</span>
     </div>
   </section>
@@ -77,6 +87,10 @@ const changelog = [
         <p>
           仓库内置的行情价格、密码与地图点位均为 <strong>示例数据</strong>，用于演示取数、
           趋势算法与交互流程，可能与游戏内真实数值不同。请以游戏内显示为准。
+        </p>
+        <p>
+          当前行情来源：<strong>{{ state.snapshot?.source ?? '本地快照' }}</strong>。
+          配置 <code>SJZ_TOKEN</code> 后，仓库会每 30 分钟同步一次交易行真实价格与 7 日 / 30 日历史锚点。
         </p>
         <p>
           行情预测基于历史价格统计，无法预知版本更新、活动与官方调价。任何买卖决策及其后果由使用者自行承担。

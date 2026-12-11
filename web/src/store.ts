@@ -5,15 +5,45 @@ import type {
   GameMap,
   ItemView,
   MapCatalog,
+  MarketItem,
   MarketSnapshot,
   Point
 } from './types'
 import { apiMode, fetchCodes, fetchMaps, fetchMarket } from './lib/api'
-import { buildSeries, changePct } from './lib/series'
+import { buildSeries } from './lib/series'
 import { predict } from './lib/predict'
 import { KEYS, readJSON, writeJSON, type CodeSubmission, type PriceAlert } from './lib/storage'
 
 const seriesCache = new Map<string, Point[]>()
+const DAY = 86_400_000
+
+/** 优先使用接口同步的真实历史锚点，缺失时才回退到稳定模拟曲线 */
+function resolveSeries(item: MarketItem): { series: Point[]; isReal: boolean } {
+  if (Array.isArray(item.history) && item.history.length >= 2) {
+    const series = item.history
+      .filter((point) => Number.isFinite(point.t) && Number.isFinite(point.p))
+      .slice()
+      .sort((a, b) => a.t - b.t)
+    if (series.length >= 2) return { series, isReal: true }
+  }
+  let series = seriesCache.get(item.id)
+  if (!series) {
+    series = buildSeries(item)
+    seriesCache.set(item.id, series)
+  }
+  return { series, isReal: false }
+}
+
+/** 取指定时间之前最近的一个价格点，用于计算真实 24H / 7D 涨幅 */
+function priceBefore(series: Point[], span: number): number | null {
+  const target = Date.now() - span
+  let price: number | null = null
+  for (const point of series) {
+    if (point.t <= target) price = point.p
+    else break
+  }
+  return price
+}
 
 export const state = reactive({
   loading: true,
@@ -29,19 +59,19 @@ export const itemViews = computed<ItemView[]>(() => {
   const snapshot = state.snapshot
   if (!snapshot) return []
   return snapshot.items.map((item) => {
-    let series = seriesCache.get(item.id)
-    if (!series) {
-      series = buildSeries(item)
-      seriesCache.set(item.id, series)
-    }
+    const { series, isReal } = resolveSeries(item)
+    const last = series[series.length - 1]?.p ?? item.price
+    const base24 = priceBefore(series, DAY)
+    const base7 = priceBefore(series, DAY * 7)
     return {
       ...item,
       series,
       spark: series.slice(-14).map((p) => p.p),
-      change24h: changePct(series, 1),
-      change7d: changePct(series, 7),
+      change24h: base24 ? ((last - base24) / base24) * 100 : null,
+      change7d: base7 ? ((last - base7) / base7) * 100 : item.day7Change ?? 0,
       prediction: predict(series),
-      updatedAt: snapshot.updatedAt
+      updatedAt: snapshot.updatedAt,
+      isReal
     }
   })
 })
@@ -58,7 +88,7 @@ export const marketStats = computed(() => {
   const down = list.filter((item) => item.prediction.direction === 'down').length
   const flat = list.length - up - down
   const turnover = list.reduce((sum, item) => sum + item.price * item.volume24h, 0)
-  const sorted = [...list].sort((a, b) => b.change24h - a.change24h)
+  const sorted = [...list].sort((a, b) => (b.change24h ?? -Infinity) - (a.change24h ?? -Infinity))
   return {
     total: list.length,
     up,
@@ -132,6 +162,7 @@ export async function loadAll(force = false): Promise<void> {
   if (state.loaded && !force) return
   state.loading = true
   state.error = ''
+  seriesCache.clear()
 
   const [market, catalog, codes] = await Promise.allSettled([fetchMarket(), fetchMaps(), fetchCodes()])
   const errors: string[] = []

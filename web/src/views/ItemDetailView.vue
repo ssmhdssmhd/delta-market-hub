@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { isWatched, itemMap, toggleWatch } from '../store'
-import { compact, dateTimeLabel, formatPrice, signedPct } from '../lib/format'
+import { dateTimeLabel, formatPrice, pctOrDash, signedPct, volumeLabel } from '../lib/format'
 import { highLow } from '../lib/series'
 import PriceChart from '../components/PriceChart.vue'
 import Sparkline from '../components/Sparkline.vue'
@@ -57,9 +57,19 @@ const knobLeft = computed(() => `${((item.value?.prediction.score ?? 0) + 100) /
           <span class="tier" :data-tier="item.tier" style="width: 24px; height: 24px; font-size: 12px">
             {{ item.tier }}
           </span>
+          <img
+            v-if="item.icon"
+            class="item-icon lg"
+            :src="item.icon"
+            :alt="item.name"
+            loading="lazy"
+          />
           {{ item.name }}
         </h1>
         <div class="chips" style="margin-top: 8px">
+          <span class="tag" :class="{ 'tag-live': item.isReal }">
+            {{ item.isReal ? '真实行情' : '示例数据' }}
+          </span>
           <span v-for="tag in item.tags ?? []" :key="tag" class="tag">{{ tag }}</span>
           <span class="tag">更新 {{ dateTimeLabel(item.updatedAt) }}</span>
         </div>
@@ -97,8 +107,8 @@ const knobLeft = computed(() => `${((item.value?.prediction.score ?? 0) + 100) /
                 <span class="unit">哈夫币</span>
               </div>
               <div class="price-change">
-                <span class="mono" :class="item.change24h >= 0 ? 'text-up' : 'text-down'">
-                  {{ signedPct(item.change24h) }} 24H
+                <span class="mono" :class="(item.change24h ?? 0) >= 0 ? 'text-up' : 'text-down'">
+                  {{ pctOrDash(item.change24h) }} 24H
                 </span>
                 <span class="mono" :class="item.change7d >= 0 ? 'text-up' : 'text-down'">
                   {{ signedPct(item.change7d) }} 7D
@@ -210,7 +220,7 @@ const knobLeft = computed(() => `${((item.value?.prediction.score ?? 0) + 100) /
             </div>
             <div class="cell">
               <div class="k">24H 成交量</div>
-              <div class="v">{{ compact(item.volume24h) }}</div>
+              <div class="v">{{ volumeLabel(item.volume24h) }}</div>
             </div>
             <div class="cell">
               <div class="k">日均波动率</div>

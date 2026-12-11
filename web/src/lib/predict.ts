@@ -72,7 +72,7 @@ export function predict(series: Point[]): Prediction {
   const prices = series.map((p) => p.p)
   const price = prices[prices.length - 1] || 1
 
-  if (prices.length < 8) {
+  if (prices.length < 3) {
     return {
       direction: 'flat',
       score: 0,
@@ -93,7 +93,9 @@ export function predict(series: Point[]): Prediction {
   const maScore = clamp(maDiffPct * 20, -100, 100)
 
   const recent = prices.slice(-Math.min(10, prices.length))
-  const slopePct = (slope(recent) / price) * 100
+  const spanDays = Math.max(0.25, (series[series.length - 1].t - series[0].t) / 86_400_000)
+  const stepDays = prices.length > 1 ? Math.max(0.25, spanDays / (prices.length - 1)) : 1
+  const slopePct = (slope(recent) / price) * 100 / stepDays
   const slopeScore = clamp(slopePct * 32, -100, 100)
 
   const rsiValue = rsi(prices.slice(-30))
@@ -140,7 +142,8 @@ export function predict(series: Point[]): Prediction {
   const voters = subs.filter((s) => Math.abs(s.weight) > 5)
   const agree = voters.filter((s) => s.direction === direction).length
   const agreement = voters.length ? agree / voters.length : 0.5
-  const confidence = clamp(0.42 + 0.4 * agreement - volatility * 6, 0.25, 0.94)
+  const sparse = prices.length < 8 ? 0.7 : 1
+  const confidence = clamp((0.42 + 0.4 * agreement - volatility * 6) * sparse, 0.22, 0.94)
 
   const expectedPct = direction === 'flat'
     ? clamp(slopePct * 0.2, -3, 3)

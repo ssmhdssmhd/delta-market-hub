@@ -4,7 +4,7 @@ import Icon from './Icon.vue'
 import { state } from '../store'
 
 const route = useRoute()
-const version = 'v0.0.2'
+const version = 'v0.0.3'
 const logo = `${import.meta.env.BASE_URL}logo.svg`
 
 const nav = [
@@ -63,7 +63,10 @@ function isActive(path: string): boolean {
 
     <div class="sidebar-foot">
       <div><strong>版本</strong> {{ version }}</div>
-      <div><strong>数据</strong> {{ state.mode === 'live' ? '实时接口' : '离线快照' }}</div>
+      <div>
+        <strong>数据</strong>
+        {{ (state.snapshot?.source ?? '').includes('交易行') ? '真实行情' : '示例快照' }}
+      </div>
       <div><strong>币种</strong> 哈夫币</div>
       <div class="text-dim" style="margin-top: 6px">示例数据，请以游戏内为准</div>
     </div>

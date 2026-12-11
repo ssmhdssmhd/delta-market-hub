@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { isWatched, itemViews, toggleWatch } from '../store'
-import { compact, formatPrice, signedPct } from '../lib/format'
+import { formatPrice, pctOrDash, volumeLabel } from '../lib/format'
 import Sparkline from '../components/Sparkline.vue'
 import TrendBadge from '../components/TrendBadge.vue'
 import Icon from '../components/Icon.vue'
@@ -39,7 +39,7 @@ const filtered = computed(() => {
   if (sort.value === 'price') sorted.sort((a, b) => b.price - a.price)
   else if (sort.value === 'volume') sorted.sort((a, b) => b.volume24h - a.volume24h)
   else if (sort.value === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
-  else sorted.sort((a, b) => b.change24h - a.change24h)
+  else sorted.sort((a, b) => (b.change24h ?? -Infinity) - (a.change24h ?? -Infinity))
   return sorted
 })
 </script>
@@ -117,6 +117,7 @@ const filtered = computed(() => {
             <td>
               <div class="item-cell">
                 <span class="tier" :data-tier="item.tier">{{ item.tier }}</span>
+                <img v-if="item.icon" class="item-icon" :src="item.icon" :alt="item.name" loading="lazy" />
                 <div style="min-width: 0">
                   <div class="item-name">{{ item.name }}</div>
                   <div class="item-cat">{{ item.category }}</div>
@@ -124,13 +125,13 @@ const filtered = computed(() => {
               </div>
             </td>
             <td class="price">{{ formatPrice(item.price) }}</td>
-            <td class="mono" :class="item.change24h >= 0 ? 'text-up' : 'text-down'">
-              {{ signedPct(item.change24h) }}
+            <td class="mono" :class="(item.change24h ?? 0) >= 0 ? 'text-up' : 'text-down'">
+              {{ pctOrDash(item.change24h) }}
             </td>
             <td class="mono hide-sm" :class="item.change7d >= 0 ? 'text-up' : 'text-down'">
-              {{ signedPct(item.change7d) }}
+              {{ pctOrDash(item.change7d) }}
             </td>
-            <td class="mono hide-sm text-muted">{{ compact(item.volume24h) }}</td>
+            <td class="mono hide-sm text-muted">{{ volumeLabel(item.volume24h) }}</td>
             <td class="hide-sm"><Sparkline :values="item.spark" :width="92" :height="26" /></td>
             <td><TrendBadge :direction="item.prediction.direction" :score="item.prediction.score" /></td>
             <td>

@@ -1,0 +1,55 @@
+name: Sync Market Data
+
+on:
+  schedule:
+    # 每 30 分钟同步一次交易行行情（每次同步会消耗接口资源点数）
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-market
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check token
+        id: token
+        env:
+          SJZ_TOKEN: ${{ secrets.SJZ_TOKEN }}
+        run: |
+          if [ -z "$SJZ_TOKEN" ]; then
+            echo "::warning::未配置 SJZ_TOKEN，跳过本次行情同步（Settings → Secrets → Actions 添加后自动生效）"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fetch market data
+        if: steps.token.outputs.skip != 'true'
+        env:
+          SJZ_TOKEN: ${{ secrets.SJZ_TOKEN }}
+        run: node scripts/fetch-market.mjs
+
+      - name: Commit snapshot
+        if: steps.token.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/items.json
+          if git diff --staged --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "chore(data): 同步交易行行情 $(date -u '+%Y%m%d%H%M')"
+            git push
+          fi

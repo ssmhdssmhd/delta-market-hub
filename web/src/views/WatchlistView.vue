@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
 import { alertHits, alertState, itemViews, removeAlert, setAlert, toggleWatch, watchState } from '../store'
-import { formatPrice, signedPct } from '../lib/format'
+import { formatPrice, pctOrDash } from '../lib/format'
 import Sparkline from '../components/Sparkline.vue'
 import TrendBadge from '../components/TrendBadge.vue'
 import Icon from '../components/Icon.vue'
@@ -74,8 +74,8 @@ function saveAlert(itemId: string, price: number): void {
       <div class="watch-body">
         <div>
           <div class="price" style="font-size: 20px">{{ formatPrice(item.price) }}</div>
-          <div class="mono" :class="item.change24h >= 0 ? 'text-up' : 'text-down'" style="font-size: 11.5px">
-            {{ signedPct(item.change24h) }} 24H
+          <div class="mono" :class="(item.change24h ?? 0) >= 0 ? 'text-up' : 'text-down'" style="font-size: 11.5px">
+            {{ pctOrDash(item.change24h) }} 24H
           </div>
         </div>
         <Sparkline :values="item.spark" :width="104" :height="30" />

@@ -4,6 +4,7 @@ export type Category = '弹药' | '医疗' | '配件' | '材料' | '钥匙情报
 
 export interface MarketItem {
   id: string
+  oid?: number
   name: string
   category: Category | string
   tier: Tier
@@ -11,6 +12,13 @@ export interface MarketItem {
   volume24h: number
   trend?: number
   tags?: string[]
+  grade?: number
+  icon?: string
+  day7Price?: number
+  day30Price?: number
+  day7Change?: number | null
+  day30Change?: number | null
+  history?: Point[]
 }
 
 export interface MarketSnapshot {
@@ -18,6 +26,7 @@ export interface MarketSnapshot {
   currency: string
   market: string
   updatedAt: string
+  syncedItems?: number
   items: MarketItem[]
 }
 
@@ -119,8 +128,9 @@ export interface Prediction {
 export interface ItemView extends MarketItem {
   series: Point[]
   spark: number[]
-  change24h: number
+  change24h: number | null
   change7d: number
   prediction: Prediction
   updatedAt: string
+  isReal: boolean
 }

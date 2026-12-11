@@ -5,7 +5,7 @@
 <h1 align="center">三角洲行情雷达 · DELTA MARKET HUB</h1>
 
 <p align="center">
-  版本 <b>v0.0.2</b> · 2026-12-12<br/>
+  版本 <b>v0.0.3</b> · 2026-12-12<br/>
   行情趋势 + 地图密码门的玩家自制辅助站（非官方）
 </p>
 
@@ -54,15 +54,47 @@ npm run server
 
 要求 Node.js ≥ 18。`npm run dev` / `npm run build` 会自动先执行 `npm run data`。
 
+## 接入真实交易行行情
+
+`scripts/fetch-market.mjs` 从社区开放的交易行数据接口拉取真实价格（数据与三角洲官方小程序同源，物品图标来自 `playerhub.df.qq.com`），写入 `data/items.json`。
+
+```bash
+# 1. 本地手动同步（token 从接口平台申请）
+SJZ_TOKEN=你的密钥 node scripts/fetch-market.mjs
+
+# 2. 只预览不写文件
+SJZ_TOKEN=你的密钥 node scripts/fetch-market.mjs --dry-run
+
+# 3. 调整同步范围（默认每页 20 件、最多 6 页）
+SJZ_TOKEN=你的密钥 SJZ_MAX_PAGES=10 SJZ_SORT=1-2 node scripts/fetch-market.mjs
+```
+
+接口与参数：
+
+- 端点：`GET {SJZ_API_BASE}/v1/sjz_api/item_list_pro`，默认 `https://orzice.com/workApi`
+- 必需参数：`p`（页码）、`limit`（10~20）、`key1`/`key2`（分类，脚本用「全部」）、`sort`、`token`
+- 每次请求会消耗接口资源点数，默认每 30 分钟同步一次
+
+同步脚本会：
+
+1. 用 `oid` 作为稳定 id（`sjz_<oid>`），按名称推断分类、按 `grade` 映射品质
+2. 写入 `price`、`day7Price`、`day30Price`、`day7Change`、`day30Change`、`icon`
+3. 以真实锚点（30 天前 / 7 天前 / 当前）生成 `history`，前端优先使用真实历史，缺失时才回退模拟曲线
+4. 24H 涨幅按真实时间差计算，没有 24H 基线时显示 `—`
+
+自动同步：在仓库 **Settings → Secrets and variables → Actions** 添加 `SJZ_TOKEN`，[sync-market.yml](.github/workflows/sync-market.yml) 会每 30 分钟拉取一次并提交数据；数据提交后由 [deploy.yml](.github/workflows/deploy.yml) 的 `workflow_run` 触发重新部署。
+
 ## 目录结构
 
 ```
 .
 ├── data/                     # 唯一数据源（JSON 快照）
-│   ├── items.json            # 物品行情
+│   ├── items.json            # 物品行情（支持脚本写入真实价格）
 │   ├── maps.json             # 地图与点位
 │   └── codes.json            # 密码门与每日密码
-├── scripts/sync-data.mjs     # data → web/public/data 同步脚本
+├── scripts/
+│   ├── sync-data.mjs         # data → web/public/data 同步脚本
+│   └── fetch-market.mjs      # 交易行真实行情同步（需 SJZ_TOKEN）
 ├── server/
 │   ├── index.mjs             # 零依赖本地 API（/api/market|maps|codes）
 │   └── adapters/market-source.mjs  # 上游数据结构转换示例
@@ -98,8 +130,9 @@ npm run server
 ```
 
 - `tier`：`白 / 蓝 / 紫 / 金 / 红`
-- `trend`：-1 ~ 1，用于历史曲线的整体偏向，可不填
-- 历史曲线由 `id` 作为随机种子稳定生成；接入真实数据后可直接返回 `history` 数组并在 `lib/series.ts` 中使用
+- `trend`：-1 ~ 1，用于模拟曲线的整体偏向，仅在没有 `history` 时生效
+- `history`：真实历史点 `[{ "t": 毫秒时间戳, "p": 价格 }]`，存在时前端优先使用
+- `oid / grade / icon / day7Price / day30Price / day7Change / day30Change`：由真实行情同步脚本写入
 
 ### maps.json
 
@@ -140,9 +173,9 @@ npm run server
 - 置信度：因子一致性 × 0.4 + 基准 0.42 − 波动率惩罚，限制在 25% ~ 94%
 - 24H 区间：预期涨跌幅 ± 波动带（波动越大区间越宽）
 
-## 接入真实数据
+## 其他数据接入方式
 
-**方式一：更新快照**
+**方式一：手动更新快照**
 
 按上面的结构覆盖 `data/*.json`，提交后由 Actions 自动构建。
 
@@ -169,6 +202,14 @@ VITE_API_BASE=http://localhost:8787 npm run build
 
 ## 版本记录
 
+### v0.0.3 · 2026-12-12
+
+- 新增 `scripts/fetch-market.mjs`，接入三角洲交易行真实行情（与官方小程序同源）
+- 新增每 30 分钟定时同步工作流，数据更新后通过 `workflow_run` 自动重新部署
+- 前端优先使用真实历史锚点（30 日 / 7 日 / 当前），24H 涨幅按真实时间差计算
+- 物品列表与详情页展示官方图标与「真实行情 / 示例数据」标识
+- 成交量缺失时显示占位符，趋势算法支持稀疏真实样本
+
 ### v0.0.2 · 2026-12-12
 
 - 修正物品详情页采样点数量显示，改为按当前所选区间统计
@@ -190,5 +231,7 @@ VITE_API_BASE=http://localhost:8787 npm run build
 ## 免责声明
 
 本项目为玩家自制、非营利的非官方工具，与游戏开发/发行方无任何关联。不读取游戏内存、不修改游戏文件、不提供任何破坏公平性的功能。所有数据与预测仅供参考，使用者需自行承担相关决策风险。
+
+真实行情来自社区开放接口，请自行确认其使用条款与计费规则，控制同步频率，不要使用任何游戏账号凭据。
 
 Logo 统一使用 GitHub `MXLOGO` 仓库素材，替换时请覆盖 `web/public/logo.svg` 保持尺寸一致。

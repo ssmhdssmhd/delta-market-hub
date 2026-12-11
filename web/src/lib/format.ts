@@ -12,6 +12,17 @@ export function signedPct(value: number, digits = 2): string {
   return `${value >= 0 ? '+' : ''}${value.toFixed(digits)}%`
 }
 
+/** 真实行情缺少 24H 基线时显示占位符 */
+export function pctOrDash(value: number | null | undefined, digits = 2): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return '—'
+  return signedPct(value, digits)
+}
+
+export function volumeLabel(value: number | null | undefined): string {
+  if (!value || Number.isNaN(value)) return '—'
+  return compact(value)
+}
+
 export function timeLabel(ts: number): string {
   const d = new Date(ts)
   return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`
